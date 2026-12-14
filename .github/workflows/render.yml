@@ -1,0 +1,32 @@
+name: Render Block Story
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      REMOTION_GL: swangle
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q proyecto.zip -d work
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install numpy pillow scipy
+      - run: npm install
+        working-directory: work/engine/remotion
+      - run: python3 pipeline/make-bed.py lofi-groove
+        working-directory: work/engine
+      - run: node pipeline/plan.mjs block-story-el-boton-de-las-mentiras-20261213
+        working-directory: work/engine
+      - run: node pipeline/render.mjs block-story-el-boton-de-las-mentiras-20261213 --hq
+        working-directory: work/engine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: el-boton-de-las-mentiras
+          path: work/engine/renders/block-story-el-boton-de-las-mentiras-20261213/*.master.mp4
